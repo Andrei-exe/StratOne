@@ -33,6 +33,7 @@ public:
     void applyFuelCorrection(const Fuel& fuel, int totalLaps);
     double fuelCorrectedDuration() const;
     std::chrono::sys_time<std::chrono::microseconds> endTime() const;
+    bool overlaps(std::chrono::sys_time<std::chrono::microseconds> start, std::chrono::sys_time<std::chrono::microseconds> end) const;
 
     friend std::ostream& operator<<(std::ostream& os, const Lap& lap);
 };

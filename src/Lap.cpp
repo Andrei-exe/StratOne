@@ -55,6 +55,13 @@ std::chrono::sys_time<std::chrono::microseconds> Lap::endTime() const {
 
 }
 
+bool Lap::overlaps(std::chrono::sys_time<std::chrono::microseconds> start, std::chrono::sys_time<std::chrono::microseconds> end) const {
+    if (!hasStartTime()) {
+        return false;
+    }
+    return startTime < end && endTime() > start;
+}
+
 std::ostream& operator<<(std::ostream& os, const Lap& lap) {
     os << "Lap " << lap.number << ": " << lap.duration << "s | " << "Speed trap: " << lap.speedTrap << " km/h";
     if (lap.isPitOutLap) {

@@ -81,6 +81,10 @@ target_sources(${MAIN_LIBRARY_NAME}
         src/Standing.cpp
         src/PositionChange.cpp
         src/PitDuel.cpp
+        src/RaceControlEvent.cpp
+        src/SafetyCarPeriod.cpp
+        src/TrackLimitsDeletion.cpp
+        src/RedFlag.cpp
 )
 
 # NOTE: Add all defined targets (e.g. executables, libraries, etc. )
