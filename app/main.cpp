@@ -3,7 +3,6 @@
 #include <iostream>
 
 #include "RedFlag.h"
-#include "SafetyCarPeriod.h"
 
 namespace {
     std::string chooseEvent(const Loader& loader, const std::string& sessionType) {
