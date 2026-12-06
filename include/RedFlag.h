@@ -16,6 +16,7 @@ public:
     RedFlag(std::chrono::sys_time<std::chrono::microseconds> announcementTime_, int announcementLap_, const std::string& message_, std::chrono::sys_time<std::chrono::microseconds> restartTime_);
     bool affectsLap(int driverNumber, const Lap& lap) const override;
     double adjustedPitLoss(const PitStop& pitStop, double normalPitLoss) const override;
+    std::unique_ptr<RaceControlEvent> clone() const override;
 };
 
 

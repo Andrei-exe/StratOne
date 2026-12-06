@@ -6,18 +6,22 @@
 #define OOP_SESSION_H
 #include <string>
 #include <chrono>
+#include <iostream>
 #include <utility>
 #include <optional>
+#include <memory>
 #include "Driver.h"
 #include "PositionChange.h"
 #include "Standing.h"
 #include "Strategy.h"
 #include "PitDuel.h"
+#include "RaceControlEvent.h"
 
 
 class Session {
     std::string name;
     std::vector<Driver> drivers;
+    std::vector<std::unique_ptr<RaceControlEvent>> raceControlEvents;
 
     Driver* findDriverByNumber(int number);
     int sessionLength() const;
@@ -28,8 +32,12 @@ class Session {
 
 public:
     explicit Session(const std::string& name_);
+    Session(const Session& other);
+    Session& operator=(Session other);
+    friend void swap(Session& firstSession, Session& secondSession) noexcept;
 
     void addDriver(int number, const Driver& driver);
+    void addRaceControlEvent(std::unique_ptr<RaceControlEvent> event);
     const Driver* findDriverByAcronym(const std::string& acronym) const;
 
     const Driver* idealFastestDriver() const;
@@ -47,6 +55,7 @@ public:
     std::vector<PositionChange> positionChanges() const;
     std::vector<PitDuel> pitDuels() const;
 
+    void printRaceControl(std::ostream& os) const;
     friend std::ostream& operator<<(std::ostream& os, const Session& session);
 };
 

@@ -10,6 +10,10 @@
 #include <date.h>
 #include <sstream>
 
+#include "RedFlag.h"
+#include "SafetyCarPeriod.h"
+#include "TrackLimitsDeletion.h"
+
 namespace {
     double columnValueOrZero(const csv::CSVRow &row, const std::string &column) {
         if (row[column].is_null()) {
@@ -30,6 +34,22 @@ namespace {
             return {};
         }
         return timestamp;
+    }
+
+    int findCarNumber(const std::string& message) {
+        auto pos = message.find("CAR ");
+        if (pos == std::string::npos) {
+             return 0;
+        }
+        return std::stoi(message.substr(pos + 4)); // 4 is the length of "CAR "; stoi stops at the first non-int character
+    }
+
+    int findDeletedLapNumber(const std::string& message) {
+        auto pos = message.rfind(" LAP ");
+        if (pos == std::string::npos) {
+            return 0;
+        }
+        return std::stoi(message.substr(pos + 5)); // 5 is the length of " LAP "; stoi stops at the first non-int character
     }
 }
 
@@ -112,6 +132,101 @@ void Loader::readPitStops(Session &session, const std::string& folder) const {
     }
 }
 
+void Loader::readRaceControl(Session &session, const std::string &folder) const {
+    std::string raceControlFile = folder + "/race_control.csv";
+    csv::CSVReader reader(raceControlFile);
+
+    // Safety car state variables + opener & closure lambda
+    std::optional<timing::timepoint> safetyCarStart = std::nullopt;
+    int safetyCarStartLap;
+    std::string safetyCarStartMessage;
+    std::optional<std::string> rollingStartMessage = std::nullopt;
+    auto closeSafetyCar = [&](timing::timepoint endTime) {
+        if (safetyCarStart == std::nullopt) {
+            return;
+        }
+        session.addRaceControlEvent(std::make_unique<SafetyCarPeriod>(*safetyCarStart, safetyCarStartLap, safetyCarStartMessage, endTime));
+        safetyCarStart.reset();
+    };
+    auto openSafetyCar = [&](timing::timepoint announcement, int lap, const std::string& message) {
+        closeSafetyCar(announcement); // In case VSC is escalated to full SC
+        safetyCarStart = announcement;
+        safetyCarStartLap = lap;
+        safetyCarStartMessage = message;
+    };
+
+    // Red flag state variables + closure lambda
+    std::optional<timing::timepoint> redFlagStart = std::nullopt;
+    int redFlagStartLap;
+    std::string redFlagStartMessage;
+    auto closeRedFlag = [&](timing::timepoint endTime) {
+        if (redFlagStart == std::nullopt) {
+            return;
+        }
+        session.addRaceControlEvent(std::make_unique<RedFlag>(*redFlagStart, redFlagStartLap, redFlagStartMessage, endTime));
+        redFlagStart.reset();
+    };
+
+    for (const auto& row : reader) {
+        std::string category = row["category"].get<std::string>();
+        std::string message = row["message"].get<std::string>();
+        int lapNumber = row["lap_number"].get<int>();
+        timing::timepoint announcementTime = columnTimestamp(row, "date");
+        std::string flag = row["flag"].get<std::string>();
+
+        if (category == "Other") {
+            if (message.contains("DELETED")) {
+                int driver = findCarNumber(message), lap = findDeletedLapNumber(message);
+                if (driver == 0 || lap == 0) {
+                    continue;
+                }
+                session.addRaceControlEvent(std::make_unique<TrackLimitsDeletion>(announcementTime, lapNumber, message, driver, lap));
+            }
+            else if (message.contains("RACE WILL RESUME") && message.contains("ROLLING START")) {
+                rollingStartMessage = message;
+            }
+            else if (message.contains("SAFETY CAR WILL ENTER PITS")) {
+                closeSafetyCar(announcementTime);
+            }
+        }
+
+        if (category == "SafetyCar") {
+            if (message.contains("DEPLOYED")) {
+                openSafetyCar(announcementTime, lapNumber, message);
+            }
+            else if (message.contains("IN THIS LAP") || message.contains("ENDING")) {
+                closeSafetyCar(announcementTime);
+            }
+        }
+
+        if (category == "Flag") {
+            if (flag == "RED") {
+                closeSafetyCar(announcementTime); // Red flag ends a SC/VSC period
+
+                redFlagStart = announcementTime;
+                redFlagStartLap = lapNumber;
+                redFlagStartMessage = message;
+            }
+        }
+
+        if (category == "SessionStatus") {
+            if (message == "SESSION FINISHED") {
+                closeSafetyCar(announcementTime); // Session ending under SC/VSC
+                closeRedFlag(announcementTime); // Session ending under red flag
+            }
+
+            // Session resumes from red flag interruption
+            else if (message == "SESSION STARTED") {
+                closeRedFlag(announcementTime);
+                // Race resuming from red flag with rolling start (laps behind safety car)
+                if (rollingStartMessage != std::nullopt) {
+                    openSafetyCar(announcementTime, lapNumber, *rollingStartMessage);
+                }
+            }
+        }
+    }
+}
+
 Session Loader::load(const std::string &event, const std::string& sessionType) const {
     const std::string folder = sessionFolder(event, sessionType);
     Session session(event + " " + sessionType);
@@ -119,6 +234,7 @@ Session Loader::load(const std::string &event, const std::string& sessionType) c
     readStints(session, folder);
     readLaps(session, folder);
     readPitStops(session, folder);
+    readRaceControl(session, folder);
     session.applyFuelCorrection(readFuel(folder));
     return session;
 }

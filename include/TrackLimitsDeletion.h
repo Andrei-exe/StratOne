@@ -13,6 +13,7 @@ class TrackLimitsDeletion : public RaceControlEvent {
 public:
     TrackLimitsDeletion(std::chrono::sys_time<std::chrono::microseconds> announcementTime_, int announcementLap_, const std::string& message_, int driverNumber_, int deletedLapNumber_);
     bool affectsLap(int driver, const Lap& lap) const override;
+    std::unique_ptr<RaceControlEvent> clone() const override;
 };
 
 

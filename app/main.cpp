@@ -2,8 +2,6 @@
 #include "Loader.h"
 #include <iostream>
 
-#include "RedFlag.h"
-
 namespace {
     std::string chooseEvent(const Loader& loader, const std::string& sessionType) {
         const std::vector<std::string> events = loader.availableEvents(sessionType);
@@ -176,7 +174,8 @@ namespace {
 
     void runMenu(const Session& session) {
         while (true) {
-            std::cout << "\n1. Driver info\n" << "2. Fastest lap\n" << "3. Ideal lap\n" << "4. Strategy report\n" << "5. Standings on any lap\n" << "6. Position changes\n" << "7. Fastest pitstop\n" << "8. Pit duels\n" << "0. Exit\n" << "Option: ";
+            std::cout << "\n1. Driver info\n" << "2. Fastest lap\n" << "3. Ideal lap\n" << "4. Strategy report\n" << "5. Standings on any lap\n"
+                      << "6. Position changes\n" << "7. Fastest pitstop\n" << "8. Pit duels\n" << "9. Race control events\n" << "0. Exit\n" << "Option: ";
             int option;
             if (!(std::cin >> option)) {
                 std::cout << "\nError reading option\n";
@@ -206,6 +205,9 @@ namespace {
                     break;
                 case 8:
                     showPitDuels(session);
+                    break;
+                case 9:
+                    session.printRaceControl(std::cout);
                     break;
                 case 0:
                     return;

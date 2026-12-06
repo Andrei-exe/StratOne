@@ -7,6 +7,7 @@
 #include <chrono>
 #include <string>
 #include <ostream>
+#include <memory>
 
 class Lap;
 class PitStop;
@@ -25,6 +26,7 @@ protected:
 
 public:
     virtual ~RaceControlEvent() = default;
+    virtual std::unique_ptr<RaceControlEvent> clone() const = 0;
 
     virtual bool affectsLap(int driverNumber, const Lap& lap) const = 0;
     virtual double adjustedPitLoss(const PitStop& pitStop, double normalPitLoss) const;

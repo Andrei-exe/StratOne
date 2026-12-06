@@ -17,6 +17,7 @@ class Loader {
     void readLaps(Session& session, const std::string& folder) const;
     Fuel readFuel(const std::string& folder) const;
     void readPitStops(Session& session, const std::string& folder) const;
+    void readRaceControl(Session& session, const std::string& folder) const;
 
 public:
     explicit Loader(const std::string &rootFolder_);

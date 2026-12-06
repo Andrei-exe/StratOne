@@ -6,7 +6,7 @@
 #include "Lap.h"
 #include "PitStop.h"
 
-SafetyCarPeriod::SafetyCarPeriod(std::chrono::sys_time<std::chrono::microseconds> announcementTime_, int announcementLap_, const std::string &message_, std::chrono::sys_time<std::chrono::microseconds> endTime_) :
+SafetyCarPeriod::SafetyCarPeriod(timing::timepoint announcementTime_, int announcementLap_, const std::string &message_, timing::timepoint endTime_) :
     RaceControlEvent(announcementTime_, announcementLap_, message_), endTime(endTime_) {}
 
 void SafetyCarPeriod::printDetails(std::ostream &os) const {
@@ -22,4 +22,8 @@ double SafetyCarPeriod::adjustedPitLoss(const PitStop& pitStop, double normalPit
         return normalPitLoss * pitLossFactor;
     }
     return normalPitLoss;
+}
+
+std::unique_ptr<RaceControlEvent> SafetyCarPeriod::clone() const {
+    return std::make_unique<SafetyCarPeriod>(*this);
 }

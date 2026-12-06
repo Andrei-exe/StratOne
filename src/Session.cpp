@@ -6,8 +6,27 @@
 #include "Statistics.h"
 #include <algorithm>
 #include <cmath>
+#include <utility>
 
 Session::Session(const std::string& name_) : name(name_) {}
+
+Session::Session(const Session &other) : name(other.name), drivers(other.drivers) {
+    for (const auto& event : other.raceControlEvents) {
+        raceControlEvents.push_back(event->clone());
+    }
+}
+
+Session& Session::operator=(Session other) {
+    swap(*this, other);
+    return *this;
+}
+
+void swap(Session &firstSession, Session &secondSession) noexcept {
+    using std::swap;
+    swap(firstSession.name, secondSession.name);
+    swap(firstSession.drivers, secondSession.drivers);
+    swap(firstSession.raceControlEvents, secondSession.raceControlEvents);
+}
 
 void Session::addDriver(int number, const Driver& driver) {
     Driver* existingDriver = findDriverByNumber(number);
@@ -16,6 +35,10 @@ void Session::addDriver(int number, const Driver& driver) {
         return;
     }
     drivers.push_back(driver);
+}
+
+void Session::addRaceControlEvent(std::unique_ptr<RaceControlEvent> event) {
+    raceControlEvents.push_back(std::move(event));
 }
 
 const Driver *Session::idealFastestDriver() const {
@@ -265,6 +288,16 @@ std::vector<PitDuel> Session::pitDuels() const {
     });
 
     return duels;
+}
+
+void Session::printRaceControl(std::ostream &os) const {
+    if (raceControlEvents.empty()) {
+        os << "No race control events";
+        return;
+    }
+    for (const auto& event : raceControlEvents) {
+        os << *event << '\n';
+    }
 }
 
 std::ostream& operator<<(std::ostream& os, const Session& session) {

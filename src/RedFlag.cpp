@@ -23,3 +23,7 @@ double RedFlag::adjustedPitLoss(const PitStop& pitStop, double normalPitLoss) co
     }
     return normalPitLoss;
 }
+
+std::unique_ptr<RaceControlEvent> RedFlag::clone() const {
+    return std::make_unique<RedFlag>(*this);
+}
