@@ -8,6 +8,7 @@
 #include <chrono>
 #include <ostream>
 #include "Fuel.h"
+#include "Timing.h"
 
 
 class Lap {

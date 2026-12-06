@@ -4,6 +4,7 @@
 
 #include "SafetyCarPeriod.h"
 #include "Lap.h"
+#include "PitStop.h"
 
 SafetyCarPeriod::SafetyCarPeriod(std::chrono::sys_time<std::chrono::microseconds> announcementTime_, int announcementLap_, const std::string &message_, std::chrono::sys_time<std::chrono::microseconds> endTime_) :
     RaceControlEvent(announcementTime_, announcementLap_, message_), endTime(endTime_) {}
@@ -16,9 +17,9 @@ bool SafetyCarPeriod::affectsLap(int, const Lap& lap) const {
     return lap.overlaps(getAnnouncementTime(), endTime);
 }
 
-// double SafetyCarPeriod::adjustedPitLoss(int lap, double typicalStopTime) const {
-//     if (lap >= getAnnouncementLap() && lap <= endLap) {
-//         return typicalStopTime * pitLossFactor;
-//     }
-//     return typicalStopTime;
-// }
+double SafetyCarPeriod::adjustedPitLoss(const PitStop& pitStop, double normalPitLoss) const {
+    if (pitStop.overlaps(getAnnouncementTime(), endTime)) {
+        return normalPitLoss * pitLossFactor;
+    }
+    return normalPitLoss;
+}

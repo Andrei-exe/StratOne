@@ -107,7 +107,8 @@ void Loader::readPitStops(Session &session, const std::string& folder) const {
         int lapNumber = row["lap_number"].get<int>();
         double pitlaneDuration = row["lane_duration"].get<double>();
         double stopDuration = columnValueOrZero(row, "stop_duration");
-        session.addPitStop(driverNumber, PitStop(lapNumber, pitlaneDuration, stopDuration));
+        timing::timepoint exitTime = columnTimestamp(row, "date");
+        session.addPitStop(driverNumber, PitStop(lapNumber, pitlaneDuration, stopDuration, exitTime));
     }
 }
 

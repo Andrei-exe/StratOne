@@ -15,7 +15,7 @@ class RedFlag : public RaceControlEvent {
 public:
     RedFlag(std::chrono::sys_time<std::chrono::microseconds> announcementTime_, int announcementLap_, const std::string& message_, std::chrono::sys_time<std::chrono::microseconds> restartTime_);
     bool affectsLap(int driverNumber, const Lap& lap) const override;
-    // double adjustedPitLoss(int lap, double typicalStopTime) const override;
+    double adjustedPitLoss(const PitStop& pitStop, double normalPitLoss) const override;
 };
 
 

@@ -9,6 +9,8 @@
 #include <ostream>
 
 class Lap;
+class PitStop;
+
 class RaceControlEvent {
     std::chrono::sys_time<std::chrono::microseconds> announcementTime;
     int announcementLap;
@@ -25,7 +27,7 @@ public:
     virtual ~RaceControlEvent() = default;
 
     virtual bool affectsLap(int driverNumber, const Lap& lap) const = 0;
-    virtual double adjustedPitLoss(int lap, double typicalStopTime) const;
+    virtual double adjustedPitLoss(const PitStop& pitStop, double normalPitLoss) const;
     friend std::ostream& operator<<(std::ostream& os, const RaceControlEvent& event);
 };
 

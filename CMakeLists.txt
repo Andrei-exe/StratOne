@@ -85,6 +85,7 @@ target_sources(${MAIN_LIBRARY_NAME}
         src/SafetyCarPeriod.cpp
         src/TrackLimitsDeletion.cpp
         src/RedFlag.cpp
+        src/Timing.cpp
 )
 
 # NOTE: Add all defined targets (e.g. executables, libraries, etc. )

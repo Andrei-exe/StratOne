@@ -4,8 +4,8 @@
 
 #include "PitStop.h"
 
-PitStop::PitStop(int inLap_, double pitlaneDuration_, double stopDuration_) :
-    inLap(inLap_), pitlaneDuration(pitlaneDuration_), stopDuration(stopDuration_) {}
+PitStop::PitStop(int inLap_, double pitlaneDuration_, double stopDuration_, timing::timepoint pitExit_) :
+    inLap(inLap_), pitlaneDuration(pitlaneDuration_), stopDuration(stopDuration_), pitExit(pitExit_) {}
 
 double PitStop::getPitLaneDuration() const {
     return pitlaneDuration;
@@ -27,6 +27,14 @@ bool PitStop::isFasterThan(const PitStop &pitstop) const {
 
 int PitStop::getInLap() const {
     return inLap;
+}
+
+bool PitStop::overlaps(timing::timepoint startTime, timing::timepoint endTime) const {
+    if (pitExit == timing::timepoint{}) {
+        return false;
+    }
+    timing::timepoint inTime = pitExit - std::chrono::round<std::chrono::microseconds>(std::chrono::duration<double>(pitlaneDuration));
+    return timing::overlap(inTime, pitExit, startTime, endTime);
 }
 
 std::ostream &operator<<(std::ostream &os, const PitStop &pitStop) {

@@ -55,11 +55,11 @@ std::chrono::sys_time<std::chrono::microseconds> Lap::endTime() const {
 
 }
 
-bool Lap::overlaps(std::chrono::sys_time<std::chrono::microseconds> start, std::chrono::sys_time<std::chrono::microseconds> end) const {
+bool Lap::overlaps(timing::timepoint start, timing::timepoint end) const {
     if (!hasStartTime()) {
         return false;
     }
-    return startTime < end && endTime() > start;
+    return timing::overlap(startTime, endTime(), start, end);
 }
 
 std::ostream& operator<<(std::ostream& os, const Lap& lap) {

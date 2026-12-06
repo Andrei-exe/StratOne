@@ -18,8 +18,8 @@ double RaceControlEvent::secondsSinceAnnouncement(std::chrono::sys_time<std::chr
     return std::chrono::duration<double>(time - getAnnouncementTime()).count();
 }
 
-double RaceControlEvent::adjustedPitLoss(int, double typicalStopTime) const {
-    return typicalStopTime;
+double RaceControlEvent::adjustedPitLoss(const PitStop&, double normalPitLoss) const {
+    return normalPitLoss;
 }
 
 std::ostream & operator<<(std::ostream &os, const RaceControlEvent &event) {
