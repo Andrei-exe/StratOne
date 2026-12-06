@@ -18,7 +18,7 @@ class SafetyCarPeriod : public RaceControlEvent {
 public:
     SafetyCarPeriod(timing::timepoint announcementTime_, int announcementLap_, const std::string& message_, timing::timepoint endTime_);
     bool affectsLap(int driverNumber, const Lap& lap) const override;
-    double adjustedPitLoss(const PitStop& pitStop, double normalPitLoss) const override;
+    //double adjustedPitLoss(const PitStop& pitStop, double normalPitLoss) const override;
     std::unique_ptr<RaceControlEvent> clone() const override;
 };
 

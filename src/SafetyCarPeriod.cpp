@@ -17,12 +17,12 @@ bool SafetyCarPeriod::affectsLap(int, const Lap& lap) const {
     return lap.overlaps(getAnnouncementTime(), endTime);
 }
 
-double SafetyCarPeriod::adjustedPitLoss(const PitStop& pitStop, double normalPitLoss) const {
-    if (pitStop.overlaps(getAnnouncementTime(), endTime)) {
-        return normalPitLoss * pitLossFactor;
-    }
-    return normalPitLoss;
-}
+// double SafetyCarPeriod::adjustedPitLoss(const PitStop& pitStop, double normalPitLoss) const {
+//     if (pitStop.overlaps(getAnnouncementTime(), endTime)) {
+//         return normalPitLoss * pitLossFactor;
+//     }
+//     return normalPitLoss;
+// }
 
 std::unique_ptr<RaceControlEvent> SafetyCarPeriod::clone() const {
     return std::make_unique<SafetyCarPeriod>(*this);
