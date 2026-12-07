@@ -19,6 +19,7 @@ class Lap {
     int speedTrap;
     bool isPitOutLap;
     double fuelPenalty;
+    bool affectedByRaceControlEvent;
 
 public:
     Lap(int number_, double duration_, std::chrono::sys_time<std::chrono::microseconds> startTime_, std::array<double,3> sectors_, int speedTrap_, bool isPitOutLap_);
@@ -35,6 +36,7 @@ public:
     double fuelCorrectedDuration() const;
     std::chrono::sys_time<std::chrono::microseconds> endTime() const;
     bool overlaps(std::chrono::sys_time<std::chrono::microseconds> start, std::chrono::sys_time<std::chrono::microseconds> end) const;
+    void markAffectedByRaceControlEvent();
 
     friend std::ostream& operator<<(std::ostream& os, const Lap& lap);
 };

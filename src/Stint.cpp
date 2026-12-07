@@ -140,6 +140,14 @@ const Lap *Stint::findLap(int lapNumber) const {
     return nullptr;
 }
 
+void Stint::markAffectedLaps(const std::function<bool(const Lap &)> &isAffected) {
+    for (Lap& lap : laps) {
+        if (isAffected(lap)) {
+            lap.markAffectedByRaceControlEvent();
+        }
+    }
+}
+
 std::ostream& operator<<(std::ostream& os, const Stint& stint) {
     if (stint.startLap == stint.endLap) {
         os << "Lap " << stint.startLap;

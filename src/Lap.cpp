@@ -5,7 +5,7 @@
 #include "Lap.h"
 
 Lap::Lap(int number_, double duration_, std::chrono::sys_time<std::chrono::microseconds> startTime_, std::array<double, 3> sectors_, int speedTrap_, bool isPitOutLap_) :
-    number(number_), duration(duration_), startTime(startTime_), sectors(sectors_), speedTrap(speedTrap_), isPitOutLap(isPitOutLap_), fuelPenalty(0) {}
+    number(number_), duration(duration_), startTime(startTime_), sectors(sectors_), speedTrap(speedTrap_), isPitOutLap(isPitOutLap_), fuelPenalty(0), affectedByRaceControlEvent(false) {}
 
 int Lap::getLapNumber() const {
     return number;
@@ -24,7 +24,7 @@ int Lap::getSpeedTrap() const {
 }
 
 bool Lap::isRepresentative() const {
-    return !isPitOutLap && duration > 0;
+    return !isPitOutLap && duration > 0 && !affectedByRaceControlEvent;
 }
 
 bool Lap::isFasterThan(const Lap &otherLap) const {
@@ -60,6 +60,10 @@ bool Lap::overlaps(timing::timepoint start, timing::timepoint end) const {
         return false;
     }
     return timing::overlap(startTime, endTime(), start, end);
+}
+
+void Lap::markAffectedByRaceControlEvent() {
+    affectedByRaceControlEvent = true;
 }
 
 std::ostream& operator<<(std::ostream& os, const Lap& lap) {

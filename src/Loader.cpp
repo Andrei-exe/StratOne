@@ -236,6 +236,7 @@ Session Loader::load(const std::string &event, const std::string& sessionType) c
     readPitStops(session, folder);
     readRaceControl(session, folder);
     session.applyFuelCorrection(readFuel(folder));
+    session.applyRaceControlEvents();
     return session;
 }
 

@@ -218,6 +218,15 @@ bool Driver::racedOnSlicksOnly() const {
     return true;
 }
 
+void Driver::markAffectedLaps(const std::function<bool(int, const Lap &)> &isAffected) {
+    const auto isLapAffected = [&](const Lap &lap) {
+        return isAffected(number ,lap);
+    };
+    for (Stint& stint : stints) {
+        stint.markAffectedLaps(isLapAffected);
+    }
+}
+
 std::ostream& operator<<(std::ostream& os, const Driver& driver) {
     os << driver.summary() << '\n';
     for (const Stint& stint : driver.stints) {

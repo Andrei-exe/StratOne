@@ -6,6 +6,7 @@
 #define OOP_DRIVER_H
 #include <string>
 #include <optional>
+#include <functional>
 #include "Stint.h"
 #include "PitStop.h"
 
@@ -50,6 +51,7 @@ public:
     bool hasNumber(int number_) const;
     bool hasAcronym(const std::string& acronym_) const;
     bool racedOnSlicksOnly() const;
+    void markAffectedLaps(const std::function<bool(int, const Lap&)>& isAffected);
 
     friend std::ostream& operator<<(std::ostream& os, const Driver& driver);
 };

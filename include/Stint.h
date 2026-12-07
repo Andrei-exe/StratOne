@@ -7,6 +7,7 @@
 #include "Lap.h"
 #include <string>
 #include <vector>
+#include <functional>
 
 
 class Stint {
@@ -35,6 +36,7 @@ public:
     double tyreDeg() const;
     void applyFuelCorrection(const Fuel& fuel, int totalLaps);
     const Lap* findLap(int lapNumber) const;
+    void markAffectedLaps(const std::function<bool(const Lap&)>& isAffected);
 
     friend std::ostream& operator<<(std::ostream& os, const Stint& stint);
 };

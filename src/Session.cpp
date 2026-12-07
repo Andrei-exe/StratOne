@@ -38,7 +38,9 @@ void Session::addDriver(int number, const Driver& driver) {
 }
 
 void Session::addRaceControlEvent(std::unique_ptr<RaceControlEvent> event) {
-    raceControlEvents.push_back(std::move(event));
+    if (event != nullptr) {
+        raceControlEvents.push_back(std::move(event));
+    }
 }
 
 const Driver *Session::idealFastestDriver() const {
@@ -165,6 +167,15 @@ std::optional<PitDuel> Session::pitDuelBetween(const Driver &firstPitter, int in
     return PitDuel(firstPitter.getAcronym(), rivalPitter.getAcronym(), inLap, *rivalPitLap, *gapBefore, *gapAfter);
 }
 
+bool Session::isLapAffectedByRaceControlEvent(int driverNumber, const Lap &lap) const {
+    for (const auto& event : raceControlEvents) {
+        if (event->affectsLap(driverNumber, lap)) {
+            return true;
+        }
+    }
+    return false;
+}
+
 const Driver *Session::findDriverByAcronym(const std::string& acronym) const {
     for (const Driver& driver : drivers) {
         if (driver.hasAcronym(acronym)) {
@@ -288,6 +299,15 @@ std::vector<PitDuel> Session::pitDuels() const {
     });
 
     return duels;
+}
+
+void Session::applyRaceControlEvents() {
+    const auto isLapAffected = [&](int driverNumber, const Lap& lap) {
+        return isLapAffectedByRaceControlEvent(driverNumber, lap);
+    };
+    for (Driver& driver : drivers) {
+        driver.markAffectedLaps(isLapAffected);
+    }
 }
 
 void Session::printRaceControl(std::ostream &os) const {
