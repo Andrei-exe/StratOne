@@ -227,6 +227,14 @@ void Driver::markAffectedLaps(const std::function<bool(int, const Lap &)> &isAff
     }
 }
 
+std::vector<std::pair<int, double>> Driver::pitStopCosts(const std::function<double(const PitStop &)> &realCost) const {
+    std::vector<std::pair<int, double>> costs;
+    for (const auto& pitStop : pitStops) {
+        costs.emplace_back(pitStop.getInLap(), realCost(pitStop));
+    }
+    return costs;
+}
+
 std::ostream& operator<<(std::ostream& os, const Driver& driver) {
     os << driver.summary() << '\n';
     for (const Stint& stint : driver.stints) {

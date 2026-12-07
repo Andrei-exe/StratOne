@@ -52,6 +52,7 @@ public:
     bool hasAcronym(const std::string& acronym_) const;
     bool racedOnSlicksOnly() const;
     void markAffectedLaps(const std::function<bool(int, const Lap&)>& isAffected);
+    std::vector<std::pair<int, double>> pitStopCosts(const std::function<double(const PitStop&)>&realCost) const;
 
     friend std::ostream& operator<<(std::ostream& os, const Driver& driver);
 };

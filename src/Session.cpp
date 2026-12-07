@@ -176,6 +176,14 @@ bool Session::isLapAffectedByRaceControlEvent(int driverNumber, const Lap &lap) 
     return false;
 }
 
+double Session::realPitLoss(const PitStop &pitStop, double normalPitLoss) const {
+    double loss = normalPitLoss;
+    for (const auto& event : raceControlEvents) {
+        loss = event->adjustedPitLoss(pitStop, loss);
+    }
+    return loss;
+}
+
 const Driver *Session::findDriverByAcronym(const std::string& acronym) const {
     for (const Driver& driver : drivers) {
         if (driver.hasAcronym(acronym)) {
@@ -318,6 +326,14 @@ void Session::printRaceControl(std::ostream &os) const {
     for (const auto& event : raceControlEvents) {
         os << *event << '\n';
     }
+}
+
+std::vector<std::pair<int, double>> Session::realPitStopCosts(const Driver &driver) const {
+    const double normalLoss = pitLoss();
+    const auto realLoss = [&](const PitStop& pitStop) {
+        return realPitLoss(pitStop, normalLoss);
+    };
+    return driver.pitStopCosts(realLoss);
 }
 
 std::ostream& operator<<(std::ostream& os, const Session& session) {

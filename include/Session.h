@@ -30,6 +30,7 @@ class Session {
     static int positionInCrossings(const std::vector<std::pair<const Driver*, std::chrono::sys_time<std::chrono::microseconds>>>& crossings, const Driver* driver);
     static std::optional<PitDuel> pitDuelBetween(const Driver& firstPitter, int inLap, const Driver& rivalPitter);
     bool isLapAffectedByRaceControlEvent(int driverNumber, const Lap& lap) const;
+    double realPitLoss(const PitStop& pitStop, double normalPitLoss) const;
 
 public:
     explicit Session(const std::string& name_);
@@ -56,6 +57,7 @@ public:
     std::vector<PositionChange> positionChanges() const;
     std::vector<PitDuel> pitDuels() const;
     void applyRaceControlEvents();
+    std::vector<std::pair<int, double>> realPitStopCosts(const Driver& driver) const;
 
     void printRaceControl(std::ostream& os) const;
     friend std::ostream& operator<<(std::ostream& os, const Session& session);

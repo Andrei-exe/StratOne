@@ -172,10 +172,37 @@ namespace {
         }
     }
 
+    void showPitStopCosts(const Session& session) {
+        const Driver* driver = readDriver(session);
+        if (driver == nullptr) {
+            return;
+        }
+        const auto costs = session.realPitStopCosts(*driver);
+        if (costs.empty()) {
+            std::cout << "\nNo pit stops\n";
+            return;
+        }
+        const double normalLoss = session.pitLoss();
+        std::cout << "\nNormal pit loss for this race: " << normalLoss << "s\n";
+        std::cout << "\nActual pit loss(es) for this race:\n";
+        double totalLoss = 0.0;
+        for (const auto& cost : costs) {
+            std::cout << "Lap " << cost.first << ": " << cost.second << "s\n";
+            totalLoss += cost.second;
+        }
+        const double normalTotal = normalLoss * static_cast<double>(costs.size());
+        const double economy = normalTotal - totalLoss;
+        std::cout << "\nTotal loss: " << totalLoss << "s";
+        if (economy > 0.01) {
+            std::cout << " => saved " << economy << "s";
+        }
+        std::cout << '\n';
+    }
+
     void runMenu(const Session& session) {
         while (true) {
             std::cout << "\n1. Driver info\n" << "2. Fastest lap\n" << "3. Ideal lap\n" << "4. Strategy report\n" << "5. Standings on any lap\n"
-                      << "6. Position changes\n" << "7. Fastest pitstop\n" << "8. Pit duels\n" << "9. Race control events\n" << "0. Exit\n" << "Option: ";
+                      << "6. Position changes\n" << "7. Fastest pitstop\n" << "8. Pit duels\n" << "9. Race control events\n" << "10. Pitstop time loss/gain\n" << "0. Exit\n" << "Option: ";
             int option;
             if (!(std::cin >> option)) {
                 std::cout << "\nError reading option\n";
@@ -208,6 +235,9 @@ namespace {
                     break;
                 case 9:
                     session.printRaceControl(std::cout);
+                    break;
+                case 10:
+                    showPitStopCosts(session);
                     break;
                 case 0:
                     return;
