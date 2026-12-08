@@ -1,5 +1,6 @@
 #include "Session.h"
 #include "Loader.h"
+#include "Exceptions.h"
 #include <iostream>
 
 namespace {
@@ -125,13 +126,17 @@ namespace {
             std::cout << "\nError reading lap number\n";
             return;
         }
-        const auto standings = session.standingsAfterLap(lapNr);
-        if (standings.empty()) {
-            std::cout << "\nNo data for lap " << lapNr << "\n";
-            return;
-        }
-        for (const auto& standing : standings) {
-            std::cout << standing << '\n';
+        try {
+            const auto standings = session.standingsAfterLap(lapNr);
+            if (standings.empty()) {
+                std::cout << "\nNo data for lap " << lapNr << "\n";
+                return;
+            }
+            for (const auto& standing : standings) {
+                std::cout << standing << '\n';
+            }
+        } catch (const InvalidRequestError& e) {
+            std::cout << e.what() << "\n";
         }
     }
 
@@ -219,15 +224,17 @@ namespace {
         }
     }
 
-    void runMenu(const Session& session) {
+    enum class MenuResult { Exit, ChangeSession };
+
+    MenuResult runMenu(const Session& session) {
         while (true) {
             std::cout << "\n1. Driver info\n" << "2. Fastest lap\n" << "3. Ideal lap\n" << "4. Strategy report\n" << "5. Standings on any lap\n"
                       << "6. Position changes\n" << "7. Fastest pitstop\n" << "8. Pit duels\n" << "9. Race control events\n" << "10. Pitstop time loss/gain\n"
-                      << "11. Track limits report\n" << "0. Exit\n" << "Option: ";
+                      << "11. Track limits report\n" << "\n12. Change session\n" << "0. Exit\n\n" << "Option: ";
             int option;
             if (!(std::cin >> option)) {
                 std::cout << "\nError reading option\n";
-                return;
+                return MenuResult::Exit;
             }
             switch (option) {
                 case 1:
@@ -263,8 +270,10 @@ namespace {
                 case 11:
                     showTrackLimits(session);
                     break;
+                case 12:
+                    return MenuResult::ChangeSession;
                 case 0:
-                    return;
+                    return MenuResult::Exit;
                 default:
                     std::cout << "\nInvalid option\n";
             }
@@ -275,12 +284,20 @@ namespace {
 int main() {
     Loader loader("assets");
     const std::string sessionType = "race";
-    const std::string event = chooseEvent(loader, sessionType);
-    if (event.empty()) {
-        return 0;
+    while (true) {
+        const std::string event = chooseEvent(loader, sessionType);
+        if (event.empty()) {
+            return 0;
+        }
+        try {
+            Session session(loader.load(event, sessionType));
+            if (runMenu(session) == MenuResult::Exit) {
+                return 0;
+            }
+        } catch (const MissingDataError& e) {
+            std::cout << "Session " << event << " is incomplete: " << e.what() << '\n';
+        } catch (const StratOneError& e) {
+            std::cout << "Could not load session: " << e.what() << '\n';
+        }
     }
-    Session session(loader.load(event, sessionType));
-    runMenu(session);
-
-    return 0;
 }

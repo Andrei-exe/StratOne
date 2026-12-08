@@ -3,6 +3,7 @@
 //
 
 #include "Loader.h"
+#include "Exceptions.h"
 #include <csv.hpp>
 #include <filesystem>
 #include <algorithm>
@@ -36,6 +37,19 @@ namespace {
         return timestamp;
     }
 
+    csv::CSVReader csvReader(const std::string& filePath, const std::vector<std::string>& columnNames) {
+        if (!std::filesystem::exists(filePath)) {
+            throw MissingDataError(filePath, "file not found");
+        }
+        csv::CSVReader reader(filePath);
+        for (const auto& column : columnNames) {
+            if (reader.index_of(column) == csv::CSV_NOT_FOUND) {
+                throw MissingDataError(filePath, "column " + column);
+            }
+        }
+        return reader;
+    }
+
     int findCarNumber(const std::string& message) {
         auto pos = message.find("CAR ");
         if (pos == std::string::npos) {
@@ -62,7 +76,7 @@ std::string Loader::sessionFolder(const std::string &event, const std::string &s
 
 void Loader::readDrivers(Session &session, const std::string& folder) const {
     std::string driversFile = folder + "/drivers.csv";
-    csv::CSVReader reader(driversFile);
+    auto reader = csvReader(driversFile, {"driver_number", "name_acronym", "full_name", "team_name"});
     for (const auto& row : reader) {
         int number = row["driver_number"].get<int>();
         std::string acronym = row["name_acronym"].get<std::string>();
@@ -74,7 +88,7 @@ void Loader::readDrivers(Session &session, const std::string& folder) const {
 
 void Loader::readStints(Session &session, const std::string& folder) const {
     std::string stintsFile = folder + "/stints.csv";
-    csv::CSVReader reader(stintsFile);
+    auto reader = csvReader(stintsFile, {"driver_number", "compound", "tyre_age_at_start", "lap_start", "lap_end"});
     for (const auto& row : reader) {
         int driverNumber = row["driver_number"].get<int>();
         std::string compound = row["compound"].get<std::string>();
@@ -87,7 +101,9 @@ void Loader::readStints(Session &session, const std::string& folder) const {
 
 void Loader::readLaps(Session &session, const std::string& folder) const {
     std::string lapsFile = folder + "/laps.csv";
-    csv::CSVReader reader(lapsFile);
+    auto reader = csvReader(lapsFile, {
+        "lap_duration", "driver_number", "lap_number", "date_start", "duration_sector_1", "duration_sector_2", "duration_sector_3", "st_speed", "is_pit_out_lap"
+    });
     for (const auto& row : reader) {
         double lapDuration = columnValueOrZero(row, "lap_duration");
         if (lapDuration == 0.0) {
@@ -109,7 +125,7 @@ void Loader::readLaps(Session &session, const std::string& folder) const {
 
 Fuel Loader::readFuel(const std::string& folder) const {
     std::string fuelFile = folder + "/fuel.csv";
-    csv::CSVReader reader(fuelFile);
+    auto reader = csvReader(fuelFile, {"start_fuel_kg", "seconds_per_kg"});
     csv::CSVRow row;
     if (!reader.read_row(row)) {
         return Fuel{0, 0};
@@ -121,7 +137,7 @@ Fuel Loader::readFuel(const std::string& folder) const {
 
 void Loader::readPitStops(Session &session, const std::string& folder) const {
     std::string pitStopsFile = folder + "/pit.csv";
-    csv::CSVReader reader(pitStopsFile);
+    auto reader = csvReader(pitStopsFile, {"driver_number", "lap_number", "lane_duration", "stop_duration", "date"});
     for (const auto& row : reader) {
         int driverNumber = row["driver_number"].get<int>();
         int lapNumber = row["lap_number"].get<int>();
@@ -134,7 +150,7 @@ void Loader::readPitStops(Session &session, const std::string& folder) const {
 
 void Loader::readRaceControl(Session &session, const std::string &folder) const {
     std::string raceControlFile = folder + "/race_control.csv";
-    csv::CSVReader reader(raceControlFile);
+    auto reader = csvReader(raceControlFile, {"category", "message", "lap_number", "date", "flag"});
 
     // Safety car state variables + opener & closure lambda
     std::optional<timing::timepoint> safetyCarStart = std::nullopt;

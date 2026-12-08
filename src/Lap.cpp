@@ -3,9 +3,22 @@
 //
 
 #include "Lap.h"
+#include "Exceptions.h"
 
 Lap::Lap(int number_, double duration_, std::chrono::sys_time<std::chrono::microseconds> startTime_, std::array<double, 3> sectors_, int speedTrap_, bool isPitOutLap_) :
-    number(number_), duration(duration_), startTime(startTime_), sectors(sectors_), speedTrap(speedTrap_), isPitOutLap(isPitOutLap_), fuelPenalty(0), affectedByRaceControlEvent(false) {}
+    number(number_), duration(duration_), startTime(startTime_), sectors(sectors_), speedTrap(speedTrap_), isPitOutLap(isPitOutLap_), fuelPenalty(0), affectedByRaceControlEvent(false) {
+    if (number_ < 1) {
+        throw InvalidDataError("Invalid lap number " + std::to_string(number_));
+    }
+    if (duration_ < 0) {
+        throw InvalidDataError("Negative duration for lap " + std::to_string(number_) + ": " + std::to_string(duration_));
+    }
+    for (std::size_t i = 0; i < sectors_.size(); i++) {
+        if (sectors_[i] < 0) {
+            throw InvalidDataError("Negative duration for sector " + std::to_string(i + 1) + " in lap " + std::to_string(number_) + ": " + std::to_string(sectors_[i]));
+        }
+    }
+}
 
 int Lap::getLapNumber() const {
     return number;

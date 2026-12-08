@@ -4,6 +4,7 @@
 
 #include "Session.h"
 #include "Statistics.h"
+#include "Exceptions.h"
 #include <algorithm>
 #include <cmath>
 #include <utility>
@@ -249,6 +250,10 @@ bool Session::isDryRace() const {
 }
 
 std::vector<Standing> Session::standingsAfterLap(int lapNumber) const {
+    const int sessionLen = sessionLength();
+    if (lapNumber < 1 || lapNumber > sessionLen) {
+        throw InvalidRequestError("lap " + std::to_string(lapNumber) + " doesn't exist, must be between 1 and " + std::to_string(sessionLen));
+    }
     const auto crossings = crossingOrder(lapNumber);
     if (crossings.empty()) {
         return {};
