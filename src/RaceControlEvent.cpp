@@ -10,6 +10,16 @@ RaceControlEvent::RaceControlEvent(std::chrono::sys_time<std::chrono::microsecon
 // Some events need extra information printed as opposed to others (which have everything necessary in the message from race control)
 void RaceControlEvent::printDetails(std::ostream&) const {}
 
+// By default an event doesn't cover stops (e.g. track limits)
+bool RaceControlEvent::coversPitStop(const PitStop&) const {
+    return false;
+}
+
+// By default an event doesn't affect stops (e.g. track limits)
+double RaceControlEvent::pitLossUnderEvent(double normalPitLoss) const {
+    return normalPitLoss;
+}
+
 std::chrono::sys_time<std::chrono::microseconds> RaceControlEvent::getAnnouncementTime() const {
     return announcementTime;
 }
@@ -18,8 +28,15 @@ double RaceControlEvent::secondsSinceAnnouncement(std::chrono::sys_time<std::chr
     return std::chrono::duration<double>(time - getAnnouncementTime()).count();
 }
 
-double RaceControlEvent::adjustedPitLoss(const PitStop&, double normalPitLoss) const {
-    return normalPitLoss;
+bool RaceControlEvent::affectsLap(int driverNumber, const Lap &lap) const {
+    return isLapAffected(driverNumber, lap);
+}
+
+double RaceControlEvent::adjustedPitLoss(const PitStop& pitStop, double normalPitLoss) const {
+    if (!coversPitStop(pitStop)) {
+        return normalPitLoss;
+    }
+    return pitLossUnderEvent(normalPitLoss);
 }
 
 std::ostream & operator<<(std::ostream &os, const RaceControlEvent &event) {

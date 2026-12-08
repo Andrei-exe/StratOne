@@ -13,15 +13,16 @@ void RedFlag::printDetails(std::ostream &os) const {
     os << " (Stopped for " << secondsSinceAnnouncement(restartTime) << "s)";
 }
 
-bool RedFlag::affectsLap(int, const Lap& lap) const {
+bool RedFlag::isLapAffected(int, const Lap& lap) const {
     return lap.overlaps(getAnnouncementTime(), restartTime);
 }
 
-double RedFlag::adjustedPitLoss(const PitStop& pitStop, double normalPitLoss) const {
-    if (pitStop.overlaps(getAnnouncementTime(), restartTime)) {
-        return 0;
-    }
-    return normalPitLoss;
+bool RedFlag::coversPitStop(const PitStop& pitStop) const {
+    return pitStop.overlaps(getAnnouncementTime(), restartTime);
+}
+
+double RedFlag::pitLossUnderEvent(double) const {
+    return 0.0;
 }
 
 std::unique_ptr<RaceControlEvent> RedFlag::clone() const {

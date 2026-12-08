@@ -14,11 +14,12 @@ class SafetyCarPeriod : public RaceControlEvent {
     static constexpr double pitLossFactor = 0.55;
 
     void printDetails(std::ostream& os) const override;
+    bool isLapAffected(int driver, const Lap &lap) const override;
+    bool coversPitStop(const PitStop &pitStop) const override;
+    double pitLossUnderEvent(double normalPitLoss) const override;
 
 public:
     SafetyCarPeriod(timing::timepoint announcementTime_, int announcementLap_, const std::string& message_, timing::timepoint endTime_);
-    bool affectsLap(int driverNumber, const Lap& lap) const override;
-    double adjustedPitLoss(const PitStop& pitStop, double normalPitLoss) const override;
     std::unique_ptr<RaceControlEvent> clone() const override;
 };
 

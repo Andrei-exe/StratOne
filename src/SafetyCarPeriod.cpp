@@ -13,15 +13,16 @@ void SafetyCarPeriod::printDetails(std::ostream &os) const {
     os << " (duration " << secondsSinceAnnouncement(endTime) << "s)";
 }
 
-bool SafetyCarPeriod::affectsLap(int, const Lap& lap) const {
+bool SafetyCarPeriod::isLapAffected(int, const Lap& lap) const {
     return lap.overlaps(getAnnouncementTime(), endTime);
 }
 
-double SafetyCarPeriod::adjustedPitLoss(const PitStop& pitStop, double normalPitLoss) const {
-    if (pitStop.overlaps(getAnnouncementTime(), endTime)) {
-        return normalPitLoss * pitLossFactor;
-    }
-    return normalPitLoss;
+bool SafetyCarPeriod::coversPitStop(const PitStop& pitStop) const {
+    return pitStop.overlaps(getAnnouncementTime(), endTime);
+}
+
+double SafetyCarPeriod::pitLossUnderEvent(double normalPitLoss) const {
+    return normalPitLoss * pitLossFactor;
 }
 
 std::unique_ptr<RaceControlEvent> SafetyCarPeriod::clone() const {
