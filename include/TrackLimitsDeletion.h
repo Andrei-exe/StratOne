@@ -6,13 +6,19 @@
 #define OOP_TRACKLIMITSDELETION_H
 #include "RaceControlEvent.h"
 
+class Driver;
+
 class TrackLimitsDeletion : public RaceControlEvent {
     int driverNumber;
     int deletedLapNumber;
+    static constexpr int blackAndWhiteFlagStrike = 3;
+    static constexpr int penaltyStrike = 4;
 
 public:
     TrackLimitsDeletion(std::chrono::sys_time<std::chrono::microseconds> announcementTime_, int announcementLap_, const std::string& message_, int driverNumber_, int deletedLapNumber_);
     bool affectsLap(int driver, const Lap& lap) const override;
+    bool isForDriver(const Driver& driver) const;
+    static std::string strikeConsequence(int strikeNumber);
     std::unique_ptr<RaceControlEvent> clone() const override;
 };
 

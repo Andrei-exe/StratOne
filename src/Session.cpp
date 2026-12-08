@@ -336,6 +336,21 @@ std::vector<std::pair<int, double>> Session::realPitStopCosts(const Driver &driv
     return driver.pitStopCosts(realLoss);
 }
 
+std::vector<const TrackLimitsDeletion *> Session::trackLimitsDeletions(const Driver &driver) const {
+    std::vector<const TrackLimitsDeletion*> deletions;
+    for (const auto& event : raceControlEvents) {
+        const auto* deletion = dynamic_cast<const TrackLimitsDeletion*>(event.get());
+        if (deletion == nullptr) {
+            continue;
+        }
+        if (!deletion->isForDriver(driver)) {
+            continue;
+        }
+        deletions.push_back(deletion);
+    }
+    return deletions;
+}
+
 std::ostream& operator<<(std::ostream& os, const Session& session) {
     os << "=== " << session.name << " ===\n";
     for (const Driver& driver : session.drivers) {

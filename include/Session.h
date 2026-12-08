@@ -16,6 +16,7 @@
 #include "Strategy.h"
 #include "PitDuel.h"
 #include "RaceControlEvent.h"
+#include "TrackLimitsDeletion.h"
 
 
 class Session {
@@ -58,6 +59,7 @@ public:
     std::vector<PitDuel> pitDuels() const;
     void applyRaceControlEvents();
     std::vector<std::pair<int, double>> realPitStopCosts(const Driver& driver) const;
+    std::vector<const TrackLimitsDeletion*> trackLimitsDeletions(const Driver& driver) const;
 
     void printRaceControl(std::ostream& os) const;
     friend std::ostream& operator<<(std::ostream& os, const Session& session);

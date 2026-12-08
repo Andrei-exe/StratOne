@@ -199,10 +199,31 @@ namespace {
         std::cout << '\n';
     }
 
+    void showTrackLimits(const Session& session) {
+        const Driver* driver = readDriver(session);
+        if (driver == nullptr) {
+            return;
+        }
+        const auto trackLimits = session.trackLimitsDeletions(*driver);
+        if (trackLimits.empty()) {
+            std::cout << "\nNo track limits deletions\n";
+            return;
+        }
+        for (std::size_t i = 0; i < trackLimits.size(); ++i) {
+            std::cout << "Strike " << i + 1 << ": " << *trackLimits[i];
+            const auto consequence = TrackLimitsDeletion::strikeConsequence(static_cast<int>(i) + 1);
+            if (!consequence.empty()) {
+                std::cout << " => " << consequence;
+            }
+            std::cout << '\n';
+        }
+    }
+
     void runMenu(const Session& session) {
         while (true) {
             std::cout << "\n1. Driver info\n" << "2. Fastest lap\n" << "3. Ideal lap\n" << "4. Strategy report\n" << "5. Standings on any lap\n"
-                      << "6. Position changes\n" << "7. Fastest pitstop\n" << "8. Pit duels\n" << "9. Race control events\n" << "10. Pitstop time loss/gain\n" << "0. Exit\n" << "Option: ";
+                      << "6. Position changes\n" << "7. Fastest pitstop\n" << "8. Pit duels\n" << "9. Race control events\n" << "10. Pitstop time loss/gain\n"
+                      << "11. Track limits report\n" << "0. Exit\n" << "Option: ";
             int option;
             if (!(std::cin >> option)) {
                 std::cout << "\nError reading option\n";
@@ -238,6 +259,9 @@ namespace {
                     break;
                 case 10:
                     showPitStopCosts(session);
+                    break;
+                case 11:
+                    showTrackLimits(session);
                     break;
                 case 0:
                     return;
