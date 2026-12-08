@@ -14,6 +14,7 @@
 #include "RedFlag.h"
 #include "SafetyCarPeriod.h"
 #include "TrackLimitsDeletion.h"
+#include "BlueFlag.h"
 
 namespace {
     double columnValueOrZero(const csv::CSVRow &row, const std::string &column) {
@@ -222,6 +223,13 @@ void Loader::readRaceControl(Session &session, const std::string &folder) const 
                 redFlagStart = announcementTime;
                 redFlagStartLap = lapNumber;
                 redFlagStartMessage = message;
+            }
+            else if (flag == "BLUE") {
+                int driver = findCarNumber(message);
+                if (driver == 0) {
+                    continue;
+                }
+                session.addRaceControlEvent(std::make_unique<BlueFlag>(announcementTime, lapNumber, message, driver));
             }
         }
 
