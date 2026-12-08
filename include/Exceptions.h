@@ -9,7 +9,7 @@
 
 class StratOneError : public std::runtime_error {
 protected:
-    StratOneError(const std::string &message);
+    explicit StratOneError(const std::string &message);
 };
 
 class MissingDataError : public StratOneError {
@@ -19,12 +19,12 @@ public:
 
 class InvalidDataError : public StratOneError {
 public:
-    InvalidDataError(const std::string &details);
+    explicit InvalidDataError(const std::string &details);
 };
 
 class InvalidRequestError : public StratOneError {
 public:
-    InvalidRequestError(const std::string &details);
+    explicit InvalidRequestError(const std::string &details);
 };
 
 #endif //OOP_EXCEPTIONS_H
