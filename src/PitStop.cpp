@@ -3,9 +3,20 @@
 //
 
 #include "PitStop.h"
+#include "Exceptions.h"
 
 PitStop::PitStop(int inLap_, double pitlaneDuration_, double stopDuration_, timing::timepoint pitExit_) :
-    inLap(inLap_), pitlaneDuration(pitlaneDuration_), stopDuration(stopDuration_), pitExit(pitExit_) {}
+    inLap(inLap_), pitlaneDuration(pitlaneDuration_), stopDuration(stopDuration_), pitExit(pitExit_) {
+    if (inLap_ < 1) {
+        throw InvalidDataError("invalid in lap value: " + std::to_string(inLap_));
+    }
+    if (pitlaneDuration_ < 0) {
+        throw InvalidDataError("negative pitlane duration: " + std::to_string(pitlaneDuration_));
+    }
+    if (stopDuration_ < 0) {
+        throw InvalidDataError("negative stop duration: " + std::to_string(stopDuration_));
+    }
+}
 
 double PitStop::getPitLaneDuration() const {
     return pitlaneDuration;

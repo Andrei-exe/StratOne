@@ -3,9 +3,17 @@
 //
 
 #include "Fuel.h"
+#include "Exceptions.h"
 
 Fuel::Fuel(double startFuelQty_, double secondsPerKg_) :
-    startFuelQty(startFuelQty_), secondsPerKg(secondsPerKg_) {}
+    startFuelQty(startFuelQty_), secondsPerKg(secondsPerKg_) {
+    if (startFuelQty_ < 0) {
+        throw InvalidDataError("negative start fuel quantity value: " + std::to_string(startFuelQty_));
+    }
+    if (secondsPerKg_ < 0) {
+        throw InvalidDataError("negative seconds/kg value: " + std::to_string(secondsPerKg_));
+    }
+}
 
 double Fuel::timeCost(int lapNr, int totalLaps) const {
     if (totalLaps <= 0) {

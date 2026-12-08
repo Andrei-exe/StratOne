@@ -32,7 +32,7 @@ namespace {
         std::chrono::sys_time<std::chrono::microseconds> timestamp{};
         date::from_stream(input, "%F %T%Ez", timestamp);
         if (input.fail()) {
-            return {};
+            throw InvalidDataError("cannot parse timestamp " + text + " in column " + column);
         }
         return timestamp;
     }
