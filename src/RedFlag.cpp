@@ -5,12 +5,13 @@
 #include "RedFlag.h"
 #include "Lap.h"
 #include "PitStop.h"
+#include "Timing.h"
 
 RedFlag::RedFlag(std::chrono::sys_time<std::chrono::microseconds> announcementTime_, int announcementLap_, const std::string &message_, std::chrono::sys_time<std::chrono::microseconds> restartTime_) :
     RaceControlEvent(announcementTime_, announcementLap_, message_), restartTime(restartTime_) {}
 
 void RedFlag::printDetails(std::ostream &os) const {
-    os << " (Stopped for " << secondsSinceAnnouncement(restartTime) << "s)";
+    os << " (Stopped for " << timing::formatDuration(secondsSinceAnnouncement(restartTime)) << ")";
 }
 
 bool RedFlag::isLapAffected(int, const Lap& lap) const {

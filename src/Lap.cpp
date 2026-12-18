@@ -80,7 +80,7 @@ void Lap::markAffectedByRaceControlEvent() {
 }
 
 std::ostream& operator<<(std::ostream& os, const Lap& lap) {
-    os << "Lap " << lap.number << ": " << lap.duration << "s | " << "Speed trap: " << lap.speedTrap << " km/h";
+    os << "Lap " << lap.number << ": " << timing::formatDuration(lap.duration) << " | " << "Speed trap: " << lap.speedTrap << " km/h";
     if (lap.isPitOutLap) {
         os << " (Pit out lap)";
     }

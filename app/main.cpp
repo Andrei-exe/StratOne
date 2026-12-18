@@ -57,7 +57,13 @@ namespace {
         } else {
             std::cout << driver->getAcronym() << " fastest lap: " << *fastestLap << '\n';
         }
-        std::cout << driver->getAcronym() << " ideal lap time: " << driver->idealLapTime() << '\n';
+        const double idealLap = driver->idealLapTime();
+        std::cout << driver->getAcronym() << " ideal lap time: ";
+        if (idealLap > 0) {
+            std::cout << timing::formatDuration(idealLap) << '\n';
+        } else {
+            std::cout << "-\n";
+        }
         std::cout << driver->getAcronym() << " top speed: " << driver->topSpeed() << '\n';
     }
 
@@ -82,7 +88,7 @@ namespace {
             std::cout << "\nError finding driver\n";
             return;
         }
-        std::cout << "\nIdeal lap: " << driver->idealLapTime() << "s by " << driver->getAcronym() << '\n';
+        std::cout << "\nIdeal lap: " << timing::formatDuration(driver->idealLapTime()) << " by " << driver->getAcronym() << '\n';
     }
 
     void showStrategyReport(const Session& session) {

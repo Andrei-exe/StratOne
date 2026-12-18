@@ -10,7 +10,7 @@ SafetyCarPeriod::SafetyCarPeriod(timing::timepoint announcementTime_, int announ
     RaceControlEvent(announcementTime_, announcementLap_, message_), endTime(endTime_) {}
 
 void SafetyCarPeriod::printDetails(std::ostream &os) const {
-    os << " (duration " << secondsSinceAnnouncement(endTime) << "s)";
+    os << " (duration " << timing::formatDuration(secondsSinceAnnouncement(endTime)) << ")";
 }
 
 bool SafetyCarPeriod::isLapAffected(int, const Lap& lap) const {

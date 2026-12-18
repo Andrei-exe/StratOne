@@ -4,6 +4,7 @@
 
 #include "Stint.h"
 #include "Statistics.h"
+#include "Timing.h"
 
 namespace {
     bool isCleanLap(const Lap& lap, double medianPace) {
@@ -159,7 +160,7 @@ std::ostream& operator<<(std::ostream& os, const Stint& stint) {
 
     double avgPace = stint.averagePace();
     if (avgPace > 0) {
-        os << ", avg " << avgPace << "s";
+        os << ", avg " << timing::formatDuration(avgPace);
     }
     else {
         os << ", avg -";

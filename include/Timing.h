@@ -5,10 +5,12 @@
 #ifndef OOP_TIMING_H
 #define OOP_TIMING_H
 #include <chrono>
+#include <string>
 
 namespace timing {
     using timepoint = std::chrono::sys_time<std::chrono::microseconds>;
     bool overlap(timepoint startTime1, timepoint endTime1, timepoint startTime2, timepoint endTime2);
+    std::string formatDuration(double seconds);
 }
 
 #endif //OOP_TIMING_H
