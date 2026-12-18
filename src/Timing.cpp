@@ -24,6 +24,10 @@ std::string timing::formatDuration(double seconds) {
     return std::format("{}:{:02}.{:03}", min, sec, milis);
 }
 
+std::string timing::formatSeconds(double seconds) {
+    return std::format("{:.3f}s", seconds);
+}
+
 std::chrono::microseconds timing::fromSeconds(double seconds) {
     return std::chrono::round<std::chrono::microseconds>(std::chrono::duration<double>(seconds));
 }

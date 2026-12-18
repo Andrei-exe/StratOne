@@ -2,8 +2,11 @@
 #include "Loader.h"
 #include "Exceptions.h"
 #include <iostream>
+#include <tabulate.hpp>
 
 namespace {
+    constexpr double minDifPitstop = 0.01;
+
     std::string chooseEvent(const Loader& loader, const std::string& sessionType) {
         const std::vector<std::string> events = loader.availableEvents(sessionType);
         if (events.empty()) {
@@ -183,6 +186,13 @@ namespace {
         }
     }
 
+    std::string tableDifferenceCell(double dif) {
+        if (std::abs(dif) > minDifPitstop) {
+            return timing::formatSeconds(dif);
+        }
+        return "-";
+    }
+
     void showPitStopCosts(const Session& session) {
         const Driver* driver = readDriver(session);
         if (driver == nullptr) {
@@ -194,20 +204,29 @@ namespace {
             return;
         }
         const double normalLoss = session.pitLoss();
-        std::cout << "\nNormal pit loss for this race: " << normalLoss << "s\n";
-        std::cout << "\nActual pit loss(es) for this race:\n";
+        std::cout << "\nNormal pit loss for this race: " << timing::formatSeconds(normalLoss) << "\n\n";
+
+        tabulate::Table table;
+        table.add_row({"Lap", "Real cost", "vs normal"});
         double totalLoss = 0.0;
         for (const auto& cost : costs) {
-            std::cout << "Lap " << cost.first << ": " << cost.second << "s\n";
+            double diff = cost.second - normalLoss;
+            table.add_row({std::to_string(cost.first), timing::formatSeconds(cost.second), tableDifferenceCell(diff)});
             totalLoss += cost.second;
         }
-        const double normalTotal = normalLoss * static_cast<double>(costs.size());
-        const double economy = normalTotal - totalLoss;
-        std::cout << "\nTotal loss: " << totalLoss << "s";
-        if (economy > 0.01) {
-            std::cout << " => saved " << economy << "s";
+        table.add_row({"Total", timing::formatSeconds(totalLoss), tableDifferenceCell(totalLoss - normalLoss * static_cast<double>(costs.size()))});
+
+        for (std::size_t i = 1; i < table.size(); ++i) {
+            table[i][1].format().font_align(tabulate::FontAlign::right);
+            table[i][2].format().font_align(tabulate::FontAlign::right);
         }
-        std::cout << '\n';
+        for (std::size_t i = 2; i < table.size() - 1; ++i) {
+            table[i].format().hide_border_top();
+        }
+
+        table[0].format().font_style({tabulate::FontStyle::bold});
+        table[table.size() - 1].format().font_style({tabulate::FontStyle::bold});
+        std::cout << table << '\n';
     }
 
     void showTrackLimits(const Session& session) {

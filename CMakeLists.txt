@@ -118,6 +118,9 @@ target_include_directories(${MAIN_LIBRARY_NAME} SYSTEM PRIVATE
 )
 
 # target_include_directories(${MAIN_EXECUTABLE_NAME} SYSTEM PRIVATE ${<SomeLib>_SOURCE_DIR}/include)
+target_include_directories(${MAIN_EXECUTABLE_NAME} SYSTEM PRIVATE
+    ${EXT_PRIVATE_DIR}/tabulate
+)
 
 ###############################################################################
 

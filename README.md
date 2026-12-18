@@ -183,5 +183,6 @@ The [template repository](https://github.com/mcmarius/oop-template) itself is li
 
 - [csv-parser](https://github.com/vincentlaucsb/csv-parser/tree/5a7cc8ff97d23f475adb220f6d268cfd4f843ea2) v5.4.0 (MIT)
 - [date](https://github.com/HowardHinnant/date/tree/95d2ec962ce8ce0e4a830eef8ac2a88460c2a9f2) (MIT)
+- [tabulate](https://github.com/p-ranav/tabulate/tree/v2.2) v2.2 (MIT)
 - [F1 datasets](https://openf1.org/)
 - adăugați trimiteri **detaliate** către resursele externe care v-au ajutat sau pe care le-ați folosit
