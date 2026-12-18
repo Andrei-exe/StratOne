@@ -24,13 +24,13 @@ namespace {
         return row[column].get<double>();
     }
 
-    std::chrono::sys_time<std::chrono::microseconds> columnTimestamp(const csv::CSVRow &row, const std::string &column) {
+    timing::timepoint columnTimestamp(const csv::CSVRow &row, const std::string &column) {
         const std::string text = row[column].get<std::string>();
         if (text.empty()) {
             return {};
         }
         std::istringstream input(text);
-        std::chrono::sys_time<std::chrono::microseconds> timestamp{};
+        timing::timepoint timestamp{};
         date::from_stream(input, "%F %T%Ez", timestamp);
         if (input.fail()) {
             throw InvalidDataError("cannot parse timestamp " + text + " in column " + column);
@@ -112,7 +112,7 @@ void Loader::readLaps(Session &session, const std::string& folder) const {
         }
         int driverNumber = row["driver_number"].get<int>();
         int lapNumber = row["lap_number"].get<int>();
-        std::chrono::sys_time<std::chrono::microseconds> startTime = columnTimestamp(row, "date_start");
+        timing::timepoint startTime = columnTimestamp(row, "date_start");
         std::array<double, 3> sectors = {
             columnValueOrZero(row, "duration_sector_1"),
             columnValueOrZero(row, "duration_sector_2"),

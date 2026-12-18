@@ -168,9 +168,7 @@ std::optional<double> Driver::gapTo(const Driver &driver, int lapNumber) const {
     if (primary == nullptr || secondary == nullptr || !primary->hasStartTime() || !secondary->hasStartTime()) {
         return std::nullopt;
     }
-
-    std::chrono::duration<double> diff = secondary->endTime() - primary->endTime();
-    return diff.count();
+    return timing::secondsBetween(primary->endTime(), secondary->endTime());
 }
 
 std::vector<int> Driver::pitLaps() const {

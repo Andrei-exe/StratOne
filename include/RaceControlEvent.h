@@ -4,7 +4,7 @@
 
 #ifndef OOP_RACECONTROLEVENT_H
 #define OOP_RACECONTROLEVENT_H
-#include <chrono>
+#include "Timing.h"
 #include <string>
 #include <ostream>
 #include <memory>
@@ -13,7 +13,7 @@ class Lap;
 class PitStop;
 
 class RaceControlEvent {
-    std::chrono::sys_time<std::chrono::microseconds> announcementTime;
+    timing::timepoint announcementTime;
     int announcementLap;
     std::string message;
 
@@ -23,9 +23,9 @@ class RaceControlEvent {
     virtual double pitLossUnderEvent(double normalPitLoss) const;
 
 protected:
-    RaceControlEvent(std::chrono::sys_time<std::chrono::microseconds> announcementTime_, int announcementLap_, const std::string& message_);
-    std::chrono::sys_time<std::chrono::microseconds> getAnnouncementTime() const;
-    double secondsSinceAnnouncement(std::chrono::sys_time<std::chrono::microseconds> time) const;
+    RaceControlEvent(timing::timepoint announcementTime_, int announcementLap_, const std::string& message_);
+    timing::timepoint getAnnouncementTime() const;
+    double secondsSinceAnnouncement(timing::timepoint time) const;
 
 public:
     virtual ~RaceControlEvent() = default;

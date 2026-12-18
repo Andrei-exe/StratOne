@@ -4,11 +4,11 @@
 
 #ifndef OOP_REDFLAG_H
 #define OOP_REDFLAG_H
-#include <chrono>
+#include "Timing.h"
 #include "RaceControlEvent.h"
 
 class RedFlag : public RaceControlEvent {
-    std::chrono::sys_time<std::chrono::microseconds> restartTime;
+    timing::timepoint restartTime;
 
     void printDetails(std::ostream& os) const override;
     bool isLapAffected(int driver, const Lap &lap) const override;
@@ -16,7 +16,7 @@ class RedFlag : public RaceControlEvent {
     double pitLossUnderEvent(double normalPitLoss) const override;
 
 public:
-    RedFlag(std::chrono::sys_time<std::chrono::microseconds> announcementTime_, int announcementLap_, const std::string& message_, std::chrono::sys_time<std::chrono::microseconds> restartTime_);
+    RedFlag(timing::timepoint announcementTime_, int announcementLap_, const std::string& message_, timing::timepoint restartTime_);
     std::unique_ptr<RaceControlEvent> clone() const override;
 };
 

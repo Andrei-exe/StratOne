@@ -5,7 +5,7 @@
 #include "Lap.h"
 #include "Exceptions.h"
 
-Lap::Lap(int number_, double duration_, std::chrono::sys_time<std::chrono::microseconds> startTime_, std::array<double, 3> sectors_, int speedTrap_, bool isPitOutLap_) :
+Lap::Lap(int number_, double duration_, timing::timepoint startTime_, std::array<double, 3> sectors_, int speedTrap_, bool isPitOutLap_) :
     number(number_), duration(duration_), startTime(startTime_), sectors(sectors_), speedTrap(speedTrap_), isPitOutLap(isPitOutLap_), fuelPenalty(0), affectedByRaceControlEvent(false) {
     if (number_ < 1) {
         throw InvalidDataError("Invalid lap number " + std::to_string(number_));
@@ -48,7 +48,7 @@ bool Lap::isFasterThan(const Lap &otherLap) const {
 }
 
 bool Lap::hasStartTime() const {
-    if (startTime != std::chrono::sys_time<std::chrono::microseconds>{}) {
+    if (startTime != timing::timepoint{}) {
         return true;
     }
     return false;
@@ -62,10 +62,8 @@ double Lap::fuelCorrectedDuration() const {
     return duration - fuelPenalty;
 }
 
-std::chrono::sys_time<std::chrono::microseconds> Lap::endTime() const {
-    const std::chrono::microseconds elapsedTime = std::chrono::round<std::chrono::microseconds>(std::chrono::duration<double>(duration));
-    return startTime + elapsedTime;
-
+timing::timepoint Lap::endTime() const {
+    return startTime + timing::fromSeconds(duration);
 }
 
 bool Lap::overlaps(timing::timepoint start, timing::timepoint end) const {

@@ -101,8 +101,8 @@ int Session::sessionLength() const {
     return length;
 }
 
-std::vector<std::pair<const Driver *, std::chrono::sys_time<std::chrono::microseconds>>> Session::crossingOrder(int lapNumber) const {
-    std::vector<std::pair<const Driver*, std::chrono::sys_time<std::chrono::microseconds>>> crossings;
+std::vector<std::pair<const Driver *, timing::timepoint>> Session::crossingOrder(int lapNumber) const {
+    std::vector<std::pair<const Driver*, timing::timepoint>> crossings;
     for (const Driver& driver : drivers) {
         const Lap* lap = driver.findLap(lapNumber);
         if (lap == nullptr || !lap->hasStartTime()) {
@@ -134,7 +134,7 @@ std::vector<const Driver*> Session::finalOrder() const {
     return finalClassification;
 }
 
-int Session::positionInCrossings(const std::vector<std::pair<const Driver*, std::chrono::sys_time<std::chrono::microseconds>>> &crossings, const Driver *driver) {
+int Session::positionInCrossings(const std::vector<std::pair<const Driver*, timing::timepoint>> &crossings, const Driver *driver) {
     for (std::size_t j = 0; j < crossings.size(); ++j) {
         if (crossings[j].first == driver) {
             return static_cast<int>(j) + 1;
@@ -261,7 +261,7 @@ std::vector<Standing> Session::standingsAfterLap(int lapNumber) const {
     const auto leaderTime = crossings[0].second;
     std::vector<Standing> standings;
     for (std::size_t i = 0; i < crossings.size(); ++i) {
-        const double gap = std::chrono::duration<double>(crossings[i].second - leaderTime).count();
+        const double gap = timing::secondsBetween(leaderTime, crossings[i].second);
         standings.emplace_back(crossings[i].first->getAcronym(), static_cast<int>(i) + 1, gap);
     }
     return standings;

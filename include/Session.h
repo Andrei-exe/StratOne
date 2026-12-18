@@ -5,7 +5,6 @@
 #ifndef OOP_SESSION_H
 #define OOP_SESSION_H
 #include <string>
-#include <chrono>
 #include <iostream>
 #include <utility>
 #include <optional>
@@ -17,6 +16,7 @@
 #include "PitDuel.h"
 #include "RaceControlEvent.h"
 #include "TrackLimitsDeletion.h"
+#include "Timing.h"
 
 
 class Session {
@@ -26,9 +26,9 @@ class Session {
 
     Driver* findDriverByNumber(int number);
     int sessionLength() const;
-    std::vector<std::pair<const Driver*, std::chrono::sys_time<std::chrono::microseconds>>> crossingOrder(int lapNumber) const;
+    std::vector<std::pair<const Driver*, timing::timepoint>> crossingOrder(int lapNumber) const;
     std::vector<const Driver*> finalOrder() const;
-    static int positionInCrossings(const std::vector<std::pair<const Driver*, std::chrono::sys_time<std::chrono::microseconds>>>& crossings, const Driver* driver);
+    static int positionInCrossings(const std::vector<std::pair<const Driver*, timing::timepoint>>& crossings, const Driver* driver);
     static std::optional<PitDuel> pitDuelBetween(const Driver& firstPitter, int inLap, const Driver& rivalPitter);
     bool isLapAffectedByRaceControlEvent(int driverNumber, const Lap& lap) const;
     double realPitLoss(const PitStop& pitStop, double normalPitLoss) const;

@@ -4,7 +4,7 @@
 
 #include "RaceControlEvent.h"
 
-RaceControlEvent::RaceControlEvent(std::chrono::sys_time<std::chrono::microseconds> announcementTime_, int announcementLap_, const std::string &message_) :
+RaceControlEvent::RaceControlEvent(timing::timepoint announcementTime_, int announcementLap_, const std::string &message_) :
     announcementTime(announcementTime_), announcementLap(announcementLap_), message(message_) {}
 
 // Some events need extra information printed as opposed to others (which have everything necessary in the message from race control)
@@ -20,12 +20,12 @@ double RaceControlEvent::pitLossUnderEvent(double normalPitLoss) const {
     return normalPitLoss;
 }
 
-std::chrono::sys_time<std::chrono::microseconds> RaceControlEvent::getAnnouncementTime() const {
+timing::timepoint RaceControlEvent::getAnnouncementTime() const {
     return announcementTime;
 }
 
-double RaceControlEvent::secondsSinceAnnouncement(std::chrono::sys_time<std::chrono::microseconds> time) const {
-    return std::chrono::duration<double>(time - getAnnouncementTime()).count();
+double RaceControlEvent::secondsSinceAnnouncement(timing::timepoint time) const {
+    return timing::secondsBetween(getAnnouncementTime(), time);
 }
 
 bool RaceControlEvent::affectsLap(int driverNumber, const Lap &lap) const {

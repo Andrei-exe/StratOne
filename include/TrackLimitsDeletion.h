@@ -5,6 +5,7 @@
 #ifndef OOP_TRACKLIMITSDELETION_H
 #define OOP_TRACKLIMITSDELETION_H
 #include "RaceControlEvent.h"
+#include "Timing.h"
 
 class Driver;
 
@@ -17,7 +18,7 @@ class TrackLimitsDeletion : public RaceControlEvent {
     bool isLapAffected(int driver, const Lap& lap) const override;
 
 public:
-    TrackLimitsDeletion(std::chrono::sys_time<std::chrono::microseconds> announcementTime_, int announcementLap_, const std::string& message_, int driverNumber_, int deletedLapNumber_);
+    TrackLimitsDeletion(timing::timepoint announcementTime_, int announcementLap_, const std::string& message_, int driverNumber_, int deletedLapNumber_);
     bool isForDriver(const Driver& driver) const;
     static std::string strikeConsequence(int strikeNumber);
     std::unique_ptr<RaceControlEvent> clone() const override;

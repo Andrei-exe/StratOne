@@ -44,7 +44,7 @@ bool PitStop::overlaps(timing::timepoint startTime, timing::timepoint endTime) c
     if (pitExit == timing::timepoint{}) {
         return false;
     }
-    timing::timepoint inTime = pitExit - std::chrono::round<std::chrono::microseconds>(std::chrono::duration<double>(pitlaneDuration));
+    timing::timepoint inTime = pitExit - timing::fromSeconds(pitlaneDuration);
     return timing::overlap(inTime, pitExit, startTime, endTime);
 }
 

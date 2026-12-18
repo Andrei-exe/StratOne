@@ -23,3 +23,11 @@ std::string timing::formatDuration(double seconds) {
 
     return std::format("{}:{:02}.{:03}", min, sec, milis);
 }
+
+std::chrono::microseconds timing::fromSeconds(double seconds) {
+    return std::chrono::round<std::chrono::microseconds>(std::chrono::duration<double>(seconds));
+}
+
+double timing::secondsBetween(timepoint from, timepoint to) {
+    return std::chrono::duration<double>(to - from).count();
+}
