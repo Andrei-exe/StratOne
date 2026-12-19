@@ -5,6 +5,7 @@
 #ifndef OOP_POSITIONCHANGE_H
 #define OOP_POSITIONCHANGE_H
 #include <string>
+#include <vector>
 #include <ostream>
 
 class PositionChange {
@@ -16,6 +17,8 @@ public:
     PositionChange(const std::string& acronym_, int startPosition_, int finishPosition_);
 
     int positionsGained() const;
+    static std::vector<std::string> tableHeader();
+    std::vector<std::string> tableRow() const;
 
     friend std::ostream& operator<<(std::ostream& os, const PositionChange& positionChange);
 };

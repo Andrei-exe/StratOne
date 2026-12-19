@@ -5,6 +5,7 @@
 #ifndef OOP_STANDING_H
 #define OOP_STANDING_H
 #include <string>
+#include <vector>
 #include <ostream>
 
 
@@ -15,6 +16,9 @@ class Standing {
 
 public:
     Standing(const std::string& acronym_, int position_, double gapToLeader_);
+
+    static std::vector<std::string> tableHeader();
+    std::vector<std::string> tableRow() const;
 
     friend std::ostream& operator<<(std::ostream& os, const Standing& standing);
 };

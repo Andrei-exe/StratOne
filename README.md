@@ -1,10 +1,38 @@
 # StratOne
 
-Aplicatie de procesare a datelor de cursa si telemetrie din Formula 1 ce produce: 
-- analiza tururilor: cel mai rapid tur, tur ideal teoretic, cele mai bune sectoare, viteze de varf etc.
-- analiza stinturilor: ritmul pe seturi de pneuri, degradare
-- driver head-to-head: diferente de ritm, puncte de franare sau accelerare, viteze in viraje
-- strategie: analiza momentelor de pit, undercut, overcut
+Analizator de date de cursa din Formula 1 ce citeste datele reale ale unei
+curse si reconstruieste din ele ce nu apare direct in date: clasamentul dupa orice tur, perioadele de safety car,
+costul real al fiecarei opriri, degradarea pneurilor sau daca un undercut a functionat.
+
+## Functionalitati
+**Piloti si ture**
+- informatii despre un pilot: stinturile (compus, ritm mediu, degradare)
+- cel mai rapid tur al cursei si turul ideal
+- viteza maxima la speed trap
+
+**Cursa**
+- clasamentul dupa orice tur, cu gap-ul fata de lider, reconstruit din momentul in care
+  fiecare pilot a terminat turul
+- pozitiile castigate si pierdute intre turul 1 si final
+
+**Strategie si pit stop-uri**
+- raport de strategie (curse uscate): ritm pe ture "curate", corectie de combustibil,
+  degradarea pneurilor, numarul optim de opriri si lungimea optima
+  a unui stint, comparate cu ce a facut pilotul
+- pierderea de timp la boxe si cel mai rapid pit stop
+- dueluri de undercut / overcut intre rivali apropiati si daca au reusit
+- costul real al fiecarei opriri
+
+**Race control**
+- evenimentele cursei, reconstruite din mesajele text: safety car si VSC, steag rosu si restart, steaguri albastre, tururi sterse pentru track limits
+- turele afectate de evenimente sunt scoase din calculul ritmului si al degradarii
+- raport de track limits pe pilot: numarul de avertismente, steagul alb-negru, penalizarea
+
+## Upcoming
+- afisarea DNF-urilor in clasamente
+- head-to-head intre doi piloti
+- calificari
+- steaguri galbene pe sectoare
 
 ### Tema 0
 
@@ -35,33 +63,33 @@ Aplicatie de procesare a datelor de cursa si telemetrie din Formula 1 ce produce
 ## Tema 2
 
 #### Cerințe
-- [ ] separarea codului din clase în `.h` (sau `.hpp`) și `.cpp`
-- [ ] moșteniri:
+- [x] separarea codului din clase în `.h` (sau `.hpp`) și `.cpp`
+- [x] moșteniri:
   - minim o clasă de bază și **3 clase derivate** din aceeași ierarhie; cele 3 derivate moștenesc aceeași clasă de bază
   - ierarhia trebuie să fie cu bază proprie, nu derivată dintr-o clasă predefinită
-  - [ ] funcții virtuale (pure) apelate prin pointeri de bază din clasa care conține atributul de tip pointer de bază
+  - [x] funcții virtuale (pure) apelate prin pointeri de bază din clasa care conține atributul de tip pointer de bază
     - minim o funcție virtuală va fi **specifică temei** (i.e. nu simple citiri/afișări sau preluate din biblioteci i.e. draw/update/render)
     - constructori virtuali (clone): sunt necesari, dar nu se consideră funcții specifice temei
     - afișare virtuală, interfață non-virtuală
-  - [ ] apelarea constructorului din clasa de bază din constructori din derivate
-  - [ ] clasă cu atribut de tip pointer la o clasă de bază cu derivate; aici apelați funcțiile virtuale prin pointer de bază, eventual prin interfața non-virtuală din bază
-    - [ ] suprascris cc/op= pentru copieri/atribuiri corecte, copy and swap
-    - [ ] `dynamic_cast`/`std::dynamic_pointer_cast` pentru downcast cu sens
-    - [ ] smart pointers (recomandat, opțional)
-- [ ] excepții
-  - [ ] ierarhie proprie cu baza `std::exception` sau derivată din `std::exception`; minim **3** clase pentru erori specifice distincte
+  - [x] apelarea constructorului din clasa de bază din constructori din derivate
+  - [x] clasă cu atribut de tip pointer la o clasă de bază cu derivate; aici apelați funcțiile virtuale prin pointer de bază, eventual prin interfața non-virtuală din bază
+    - [x] suprascris cc/op= pentru copieri/atribuiri corecte, copy and swap
+    - [x] `dynamic_cast`/`std::dynamic_pointer_cast` pentru downcast cu sens
+    - [x] smart pointers (recomandat, opțional)
+- [x] excepții
+  - [x] ierarhie proprie cu baza `std::exception` sau derivată din `std::exception`; minim **3** clase pentru erori specifice distincte
     - clasele de excepții trebuie să trateze categorii de erori distincte (exemplu de erori echivalente: citire fișiere cu diverse extensii)
-  - [ ] utilizare cu sens: de exemplu, `throw` în constructor (sau funcție care întoarce un obiect), `try`/`catch` în `main`
+  - [x] utilizare cu sens: de exemplu, `throw` în constructor (sau funcție care întoarce un obiect), `try`/`catch` în `main`
   - această ierarhie va fi complet independentă de ierarhia cu funcții virtuale
-- [ ] funcții și atribute `static`
-- [ ] STL
-- [ ] cât mai multe `const`
-- [ ] funcții *de nivel înalt*, de eliminat cât mai mulți getters/setters/funcții low-level
-- [ ] minim 75-78% din codul propriu să fie C++; testele nu se pun, nu vă luați după procentajul din interfața web
-- [ ] la sfârșit: commit separat cu adăugarea unei noi clase derivate fără a modifica restul codului, **pe lângă cele 3 derivate deja adăugate** din aceeași ierarhie
+- [x] funcții și atribute `static`
+- [x] STL
+- [x] cât mai multe `const`
+- [x] funcții *de nivel înalt*, de eliminat cât mai mulți getters/setters/funcții low-level
+- [x] minim 75-78% din codul propriu să fie C++; testele nu se pun, nu vă luați după procentajul din interfața web
+- [x] la sfârșit: commit separat cu adăugarea unei noi clase derivate fără a modifica restul codului, **pe lângă cele 3 derivate deja adăugate** din aceeași ierarhie
   - noua derivată nu poate fi una existentă care a fost ștearsă și adăugată din nou
   - noua derivată va fi integrată în codul existent (adică va fi folosită, nu adăugată doar ca să fie)
-- [ ] tag de `git` pe commit cu **toate bifele**: de exemplu `v0.2`
+- [x] tag de `git` pe commit cu **toate bifele**: de exemplu `v0.2`
 - [ ] code review #2 2 proiecte
 
 ## Tema 3

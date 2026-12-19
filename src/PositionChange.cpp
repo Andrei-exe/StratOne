@@ -11,17 +11,25 @@ int PositionChange::positionsGained() const {
     return startPosition - finishPosition;
 }
 
-std::ostream &operator<<(std::ostream &os, const PositionChange &positionChange) {
-    const int posGain = positionChange.positionsGained();
-    os << positionChange.acronym << " P" << positionChange.startPosition << " -> P" << positionChange.finishPosition << " (";
+std::vector<std::string> PositionChange::tableHeader() {
+    return {"Driver", "Started", "Finished", "Gain/Loss"};
+}
+
+std::vector<std::string> PositionChange::tableRow() const {
+    const int posGain = positionsGained();
+    std::string change;
     if (posGain > 0) {
-        os << "+" << posGain << ")";
+        change = "+" + std::to_string(posGain);
+    } else if (posGain < 0) {
+        change = std::to_string(posGain);
+    } else {
+        change = "=";
     }
-    else if (posGain == 0) {
-        os << "=)";
-    }
-    else {
-        os  << posGain << ")";
-    }
+    return {acronym, "P" + std::to_string(startPosition), "P" + std::to_string(finishPosition), change};
+}
+
+std::ostream &operator<<(std::ostream &os, const PositionChange &positionChange) {
+    const std::vector<std::string> pos = positionChange.tableRow();
+    os << pos[0] << " " << pos[1] << " -> " << pos[2] << " (" << pos[3] << ")";
     return os;
 }

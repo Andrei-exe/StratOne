@@ -5,7 +5,38 @@
 #include <tabulate.hpp>
 
 namespace {
+    // Begin helpers
     constexpr double minDifPitstop = 0.01;
+
+    std::string tableDifferenceCell(double dif) {
+        if (std::abs(dif) > minDifPitstop) {
+            return timing::formatSeconds(dif);
+        }
+        return "-";
+    }
+
+    void formatTableHeaderAndRows(tabulate::Table& table) {
+        if (table.size() < 2) {
+            return;
+        }
+        table[0].format().font_style({tabulate::FontStyle::bold});
+        for (std::size_t i = 2; i < table.size(); ++i) {
+            table[i].format().hide_border_top();
+        }
+    }
+
+    void addVectorAsRow(tabulate::Table& table, const std::vector<std::string>& data) {
+        table.add_row(tabulate::Table::Row_t(data.begin(), data.end()));
+    }
+
+    void alignColumnsRight(tabulate::Table& table, std::size_t firstColumn) {
+        for (std::size_t i = 1; i < table.size(); ++i) {
+            for (std::size_t j = firstColumn; j < table[i].size(); ++j) {
+                table[i][j].format().font_align(tabulate::FontAlign::right);
+            }
+        }
+    }
+    // End helpers
 
     std::string chooseEvent(const Loader& loader, const std::string& sessionType) {
         const std::vector<std::string> events = loader.availableEvents(sessionType);
@@ -67,7 +98,7 @@ namespace {
         } else {
             std::cout << "-\n";
         }
-        std::cout << driver->getAcronym() << " top speed: " << driver->topSpeed() << '\n';
+        std::cout << driver->getAcronym() << " top speed: " << driver->topSpeed() << "km/h\n";
     }
 
     void showFastestLap(const Session& session) {
@@ -141,9 +172,14 @@ namespace {
                 std::cout << "\nNo data for lap " << lapNr << "\n";
                 return;
             }
+            tabulate::Table table;
+            addVectorAsRow(table, Standing::tableHeader());
             for (const auto& standing : standings) {
-                std::cout << standing << '\n';
+                addVectorAsRow(table, standing.tableRow());
             }
+            formatTableHeaderAndRows(table);
+            alignColumnsRight(table, 2);
+            std::cout << table << '\n';
         } catch (const InvalidRequestError& e) {
             std::cout << e.what() << "\n";
         }
@@ -155,10 +191,20 @@ namespace {
             std::cout << "\nNo data for changes\n";
             return;
         }
-        std::cout << "\nPositions gained after lap 1 (sorted by gain):\n";
+        tabulate::Table table;
+        addVectorAsRow(table, PositionChange::tableHeader());
         for (const auto& change : changes) {
-            std::cout << change << '\n';
+            addVectorAsRow(table, change.tableRow());
+            auto& last = table[table.size() - 1];
+            if (change.positionsGained() > 0) {
+                last[3].format().font_color(tabulate::Color::green);
+            } else if (change.positionsGained() < 0) {
+                last[3].format().font_color(tabulate::Color::red);
+            }
         }
+        formatTableHeaderAndRows(table);
+        alignColumnsRight(table, 1);
+        std::cout << table << '\n';
     }
 
     void showFastestPitstop(const Session& session) {
@@ -172,7 +218,7 @@ namespace {
 
     void showPitDuels(const Session& session) {
         if (!session.isDryRace()) {
-            std::cout << "\nPit duels analysis not available for wet races yet\n";
+            std::cout << "\nPit duels analysis not available for wet races\n";
             return;
         }
         const auto duels = session.pitDuels();
@@ -180,17 +226,20 @@ namespace {
             std::cout << "\nNo data for pit duels\n";
             return;
         }
-        std::cout << "\nUndercut / overcut attempts:\n";
+        tabulate::Table table;
+        addVectorAsRow(table, PitDuel::tableHeader());
         for (const auto& duel : duels) {
-            std::cout << duel << '\n';
+            addVectorAsRow(table, duel.tableRow());
+            auto& last = table[table.size() - 1];
+            if (duel.worked()) {
+                last[4].format().font_color(tabulate::Color::green);
+            } else {
+                last[4].format().font_color(tabulate::Color::red);
+            }
         }
-    }
-
-    std::string tableDifferenceCell(double dif) {
-        if (std::abs(dif) > minDifPitstop) {
-            return timing::formatSeconds(dif);
-        }
-        return "-";
+        formatTableHeaderAndRows(table);
+        alignColumnsRight(table, 6);
+        std::cout << table << '\n';
     }
 
     void showPitStopCosts(const Session& session) {
@@ -216,16 +265,11 @@ namespace {
         }
         table.add_row({"Total", timing::formatSeconds(totalLoss), tableDifferenceCell(totalLoss - normalLoss * static_cast<double>(costs.size()))});
 
-        for (std::size_t i = 1; i < table.size(); ++i) {
-            table[i][1].format().font_align(tabulate::FontAlign::right);
-            table[i][2].format().font_align(tabulate::FontAlign::right);
-        }
-        for (std::size_t i = 2; i < table.size() - 1; ++i) {
-            table[i].format().hide_border_top();
-        }
-
-        table[0].format().font_style({tabulate::FontStyle::bold});
-        table[table.size() - 1].format().font_style({tabulate::FontStyle::bold});
+        formatTableHeaderAndRows(table);
+        alignColumnsRight(table, 1);
+        table[table.size() - 1].format()
+            .font_style({tabulate::FontStyle::bold})
+            .show_border_top();
         std::cout << table << '\n';
     }
 
